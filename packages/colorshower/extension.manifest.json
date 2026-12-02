@@ -28,5 +28,42 @@
       "supported": true
     }
   },
-  "files": ["dist/extension.cjs", "README.md", "CHANGELOG.md", "LICENSE"]
+  "files": ["dist/extension.cjs", "README.md", "CHANGELOG.md", "LICENSE"],
+  "contributes": {
+    "configuration": {
+      "title": "ColorShower",
+      "properties": {
+        "colorshower.variables.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Preview resolvable CSS custom property colors."
+        },
+        "colorshower.variables.include": {
+          "type": "string",
+          "default": "**/*.{css,scss,less}",
+          "description": "Glob for workspace stylesheets to index."
+        },
+        "colorshower.variables.exclude": {
+          "type": "string",
+          "default": "**/{node_modules,dist,.git}/**",
+          "description": "Glob for workspace stylesheets to exclude."
+        },
+        "colorshower.variables.autocomplete": {
+          "type": "boolean",
+          "default": true,
+          "description": "Suggest custom properties that resolve to colors."
+        },
+        "colorshower.variables.hover": {
+          "type": "boolean",
+          "default": false,
+          "description": "Opt in to supplemental color-only hover details. Existing hover providers remain available."
+        },
+        "colorshower.variables.goToDefinition": {
+          "type": "boolean",
+          "default": false,
+          "description": "Opt in to additional color variable definition locations. Other providers may return their own locations."
+        }
+      }
+    }
+  }
 }

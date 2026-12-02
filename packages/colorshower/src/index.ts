@@ -13,3 +13,13 @@ export const vscodeVisualizeCssColorsManifest = {
 export const vscodeVisualizeCssColorsExtensionId = `${manifest.publisher}.${manifest.name}`;
 
 export const vscodeVisualizeCssColorsBrowserPath = manifest.browser;
+
+export {
+  extractVariableColors,
+  indexColorVariables,
+  resolveColorExpression,
+} from "./variables";
+export type {
+  ColorVariableDeclaration,
+  ColorVariableDocument,
+} from "./variables";
