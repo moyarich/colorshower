@@ -32,12 +32,13 @@ export function indexColorVariables(
     const masked = mask(text);
     for (const match of masked.matchAll(/(?:^|[;{])\s*(--[\w-]+)\s*:/g)) {
       const name = match[1];
+      if (!name) continue;
       const start = match.index + match[0].lastIndexOf(name);
       const valueStart = match.index + match[0].length;
       let end = valueStart;
       let depth = 0;
       while (end < masked.length) {
-        const character = masked[end];
+        const character = masked.charAt(end);
         if (character === "(") depth++;
         if (character === ")") depth--;
         if (depth === 0 && /[;}]/.test(character)) break;
@@ -64,12 +65,13 @@ export function resolveColorExpression(
   expression: string,
   declarations: ReadonlyMap<string, readonly ColorVariableDeclaration[]>,
 ) {
+  let remaining = 4096;
   const resolve = (
     value: string,
     visiting: ReadonlySet<string>,
     depth: number,
   ): string | null => {
-    if (depth > 64 || value.length > 65536) return null;
+    if (--remaining < 0 || depth > 64 || value.length > 65536) return null;
     const pattern = /\bvar\(/gi;
     let match: RegExpExecArray | null;
     let result = "";

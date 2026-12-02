@@ -12,9 +12,29 @@ Enable `editor.colorDecorators` in your editor settings, then select a swatch to
 
 Hex, named colors, RGB, HSL, HWB, Lab/LCH, OKLab/OKLCH, `color()`, weighted and nested `color-mix()`, and relative color syntax with `calc()` are supported.
 
+## CSS color variables
+
+Declare a color in one stylesheet and reference it in another:
+
+```css
+:root {
+  --brand: oklch(60% 0.15 250);
+  --primary: var(--brand);
+}
+
+.button {
+  color: var(--primary);
+  background: color-mix(in oklch, var(--brand), white 20%);
+}
+```
+
+Resolved references have color swatches. Edit the original declaration to change the color while preserving references. Missing variables can use explicit fallbacks. Color completion is available inside `var()`.
+
+Configure discovery with `colorshower.variables.include` and `colorshower.variables.exclude` glob strings. By default CSS, SCSS and Less files are indexed, excluding dependency and generated directories. Open stylesheet contents take precedence over saved files.
+
 ## Limitations
 
-ColorShower reads source code rather than a rendered page. It does not evaluate `var()`, `currentColor`, system colors or which `light-dark()` branch is active. Advanced colors are presented as sRGB and may be clipped.
+ColorShower reads source code rather than a rendered page. It resolves unambiguous CSS custom properties from indexed stylesheets and open documents. It does not evaluate the rendered cascade, `currentColor`, system colors or which `light-dark()` branch is active. Conflicting variable declarations do not produce a resolved swatch. Advanced colors are presented as sRGB and may be clipped.
 
 Try the [color examples](../examples/colors.css) in the playground.
 

@@ -9,6 +9,10 @@ export class WorkspaceColorVariables implements vscode.Disposable {
   private readonly sources = new Map<string, string>();
   private readonly subscriptions: vscode.Disposable[] = [];
   private revision = 0;
+  private readonly indexed = new Map<
+    string,
+    { text: string; declarations: ReturnType<typeof indexColorVariables> }
+  >();
   private ready: Promise<void>;
 
   constructor() {
@@ -67,7 +71,12 @@ export class WorkspaceColorVariables implements vscode.Disposable {
   }
 
   async index(document: vscode.TextDocument) {
-    await this.ready;
+    let pending = this.ready;
+    await pending;
+    while (pending !== this.ready) {
+      pending = this.ready;
+      await pending;
+    }
     const sources = new Map(this.sources);
     for (const open of vscode.workspace.textDocuments) {
       if (
@@ -80,14 +89,28 @@ export class WorkspaceColorVariables implements vscode.Disposable {
       }
     }
     sources.set(document.uri.toString(), document.getText());
-    // Live documents can change independently of the filesystem snapshot.
-    return indexColorVariables(
-      Array.from(sources, ([uri, text]) => ({ uri, text })),
-    );
+    const merged: ReturnType<typeof indexColorVariables> = new Map();
+    for (const uri of this.indexed.keys()) {
+      if (!sources.has(uri)) this.indexed.delete(uri);
+    }
+    for (const [uri, text] of sources) {
+      let entry = this.indexed.get(uri);
+      if (!entry || entry.text !== text) {
+        entry = { text, declarations: indexColorVariables([{ uri, text }]) };
+        this.indexed.set(uri, entry);
+      }
+      for (const [name, declarations] of entry.declarations) {
+        const candidates = merged.get(name) ?? [];
+        candidates.push(...declarations);
+        merged.set(name, candidates);
+      }
+    }
+    return merged;
   }
 
   dispose() {
     this.revision++;
+    this.indexed.clear();
     for (const subscription of this.subscriptions) subscription.dispose();
     this.sources.clear();
   }
