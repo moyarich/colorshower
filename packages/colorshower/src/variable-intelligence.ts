@@ -23,12 +23,19 @@ function referenceAt(document: vscode.TextDocument, position: vscode.Position) {
   return undefined;
 }
 
-function colorText(color: { red: number; green: number; blue: number; alpha: number }) {
+function colorText(color: {
+  red: number;
+  green: number;
+  blue: number;
+  alpha: number;
+}) {
   return `rgba(${color.red}, ${color.green}, ${color.blue}, ${color.alpha})`;
 }
 
 /** Register color-specific IntelliSense using the shared workspace index. */
-export function registerVariableIntelligence(workspace: WorkspaceColorVariables) {
+export function registerVariableIntelligence(
+  workspace: WorkspaceColorVariables,
+) {
   const languages = [...SUPPORTED_LANGUAGE_IDS];
   return [
     vscode.languages.registerCompletionItemProvider(
@@ -36,7 +43,9 @@ export function registerVariableIntelligence(workspace: WorkspaceColorVariables)
       {
         async provideCompletionItems(document, position, token) {
           if (!enabled(document, "autocomplete")) return;
-          const prefix = document.lineAt(position.line).text.slice(0, position.character);
+          const prefix = document
+            .lineAt(position.line)
+            .text.slice(0, position.character);
           const match = /\bvar\(\s*(--[\w-]*|-)?$/i.exec(prefix);
           if (!match) return;
           const index = await workspace.index(document);
@@ -49,7 +58,10 @@ export function registerVariableIntelligence(workspace: WorkspaceColorVariables)
           for (const [name] of index) {
             const parsed = resolveColorExpression(`var(${name})`, index);
             if (!parsed) continue;
-            const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Color);
+            const item = new vscode.CompletionItem(
+              name,
+              vscode.CompletionItemKind.Color,
+            );
             item.detail = colorText(parsed.color);
             item.documentation = item.detail;
             item.range = range;
@@ -92,12 +104,20 @@ export function registerVariableIntelligence(workspace: WorkspaceColorVariables)
         for (const candidate of index.get(name) ?? []) {
           if (token.isCancellationRequested) return;
           try {
-            const target = await vscode.workspace.openTextDocument(vscode.Uri.parse(candidate.uri));
-            if (target.getText().slice(candidate.start, candidate.end) !== name) continue;
-            locations.push(new vscode.Location(target.uri, new vscode.Range(
-              target.positionAt(candidate.start),
-              target.positionAt(candidate.end),
-            )));
+            const target = await vscode.workspace.openTextDocument(
+              vscode.Uri.parse(candidate.uri),
+            );
+            if (target.getText().slice(candidate.start, candidate.end) !== name)
+              continue;
+            locations.push(
+              new vscode.Location(
+                target.uri,
+                new vscode.Range(
+                  target.positionAt(candidate.start),
+                  target.positionAt(candidate.end),
+                ),
+              ),
+            );
           } catch {
             // The indexed document may have been removed.
           }
