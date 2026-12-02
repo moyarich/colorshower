@@ -19,4 +19,7 @@ export {
   indexColorVariables,
   resolveColorExpression,
 } from "./variables";
-export type { ColorVariableDeclaration, ColorVariableDocument } from "./variables";
+export type {
+  ColorVariableDeclaration,
+  ColorVariableDocument,
+} from "./variables";

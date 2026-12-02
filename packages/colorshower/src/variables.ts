@@ -24,7 +24,9 @@ function mask(source: string) {
 }
 
 /** Index simple CSS declarations without requiring a DOM or editor API. */
-export function indexColorVariables(documents: readonly ColorVariableDocument[]) {
+export function indexColorVariables(
+  documents: readonly ColorVariableDocument[],
+) {
   const declarations = new Map<string, ColorVariableDeclaration[]>();
   for (const { uri, text } of documents) {
     const masked = mask(text);
@@ -83,7 +85,9 @@ export function resolveColorExpression(
         if (value[end] === "," && nesting === 1 && comma < 0) comma = end;
       }
       if (nesting) return null;
-      const name = value.slice(pattern.lastIndex, comma < 0 ? end - 1 : comma).trim();
+      const name = value
+        .slice(pattern.lastIndex, comma < 0 ? end - 1 : comma)
+        .trim();
       if (!/^--[\w-]+$/.test(name) || visiting.has(name)) return null;
       const candidates = declarations.get(name) ?? [];
       const values = new Set(candidates.map((candidate) => candidate.value));

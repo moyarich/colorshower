@@ -8,7 +8,10 @@ import {
 
 test("resolves cross-file aliases and preserves original ranges", () => {
   const index = indexColorVariables([
-    { uri: "tokens.css", text: ":root { --base: #123456; --brand: var(--base); }" },
+    {
+      uri: "tokens.css",
+      text: ":root { --base: #123456; --brand: var(--base); }",
+    },
   ]);
   const source = ".button { color: var(--brand); }";
   const [match] = extractVariableColors(source, index);
@@ -19,7 +22,8 @@ test("resolves cross-file aliases and preserves original ranges", () => {
 test("resolves nested missing-property fallbacks", () => {
   const index = indexColorVariables([]);
   assert.equal(
-    resolveColorExpression("var(--missing, var(--other, red))", index).color.red,
+    resolveColorExpression("var(--missing, var(--other, red))", index).color
+      .red,
     255,
   );
 });
@@ -36,7 +40,9 @@ test("does not guess conflicting declarations or cycles", () => {
 });
 
 test("evaluates complete modern color functions", () => {
-  const index = indexColorVariables([{ uri: "a.css", text: ":root { --a: red; }" }]);
+  const index = indexColorVariables([
+    { uri: "a.css", text: ":root { --a: red; }" },
+  ]);
   const source = "color-mix(in srgb, var(--a), blue)";
   const [match] = extractVariableColors(source, index);
   assert.equal(match.value, source);
