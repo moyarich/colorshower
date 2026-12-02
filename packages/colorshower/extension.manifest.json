@@ -8,10 +8,19 @@
     "vscode": "^1.74.0"
   },
   "browser": "./dist/extension.cjs",
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./dist/extension.cjs",
-  "categories": ["Other"],
-  "keywords": ["css", "color", "color-mix", "oklch"],
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "css",
+    "color",
+    "color-mix",
+    "oklch"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -28,7 +37,12 @@
       "supported": true
     }
   },
-  "files": ["dist/extension.cjs", "README.md", "CHANGELOG.md", "LICENSE"],
+  "files": [
+    "dist/extension.cjs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
   "contributes": {
     "configuration": {
       "title": "ColorShower",
@@ -47,6 +61,21 @@
           "type": "string",
           "default": "**/{node_modules,dist,.git}/**",
           "description": "Glob for workspace stylesheets to exclude."
+        },
+        "colorshower.variables.autocomplete": {
+          "type": "boolean",
+          "default": true,
+          "description": "Suggest custom properties that resolve to colors."
+        },
+        "colorshower.variables.hover": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show custom property color details and candidate declarations."
+        },
+        "colorshower.variables.goToDefinition": {
+          "type": "boolean",
+          "default": true,
+          "description": "Navigate to indexed custom property declarations."
         }
       }
     }

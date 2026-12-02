@@ -2,6 +2,7 @@ import { extractCssColors } from "@moyarich/css-color-parser";
 import * as vscode from "vscode";
 import { SUPPORTED_LANGUAGE_IDS } from "./languages";
 import { extractVariableColors } from "./variables";
+import { registerVariableIntelligence } from "./variable-intelligence";
 import { WorkspaceColorVariables } from "./workspace-variables";
 
 function clamp(value: number, minimum: number, maximum: number) {
@@ -110,6 +111,7 @@ export function activate(context: vscode.ExtensionContext) {
   const workspace = new WorkspaceColorVariables();
   context.subscriptions.push(
     workspace,
+    ...registerVariableIntelligence(workspace),
     vscode.languages.registerColorProvider(
       [...SUPPORTED_LANGUAGE_IDS],
       createColorProvider(workspace),
