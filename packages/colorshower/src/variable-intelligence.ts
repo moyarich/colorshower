@@ -8,7 +8,10 @@ function enabled(document: vscode.TextDocument, feature: string) {
     "colorshower.variables",
     document.uri,
   );
-  return config.get("enabled", true) && config.get(feature, feature === "autocomplete");
+  return (
+    config.get("enabled", true) &&
+    config.get(feature, feature === "autocomplete")
+  );
 }
 
 function referenceAt(document: vscode.TextDocument, position: vscode.Position) {
