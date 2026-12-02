@@ -8,10 +8,19 @@
     "vscode": "^1.74.0"
   },
   "browser": "./dist/extension.cjs",
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./dist/extension.cjs",
-  "categories": ["Other"],
-  "keywords": ["css", "color", "color-mix", "oklch"],
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "css",
+    "color",
+    "color-mix",
+    "oklch"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -28,5 +37,32 @@
       "supported": true
     }
   },
-  "files": ["dist/extension.cjs", "README.md", "CHANGELOG.md", "LICENSE"]
+  "files": [
+    "dist/extension.cjs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "ColorShower",
+      "properties": {
+        "colorshower.variables.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Preview resolvable CSS custom property colors."
+        },
+        "colorshower.variables.include": {
+          "type": "string",
+          "default": "**/*.{css,scss,less}",
+          "description": "Glob for workspace stylesheets to index."
+        },
+        "colorshower.variables.exclude": {
+          "type": "string",
+          "default": "**/{node_modules,dist,.git}/**",
+          "description": "Glob for workspace stylesheets to exclude."
+        }
+      }
+    }
+  }
 }

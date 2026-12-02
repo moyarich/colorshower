@@ -1,6 +1,8 @@
 import { extractCssColors } from "@moyarich/css-color-parser";
 import * as vscode from "vscode";
 import { SUPPORTED_LANGUAGE_IDS } from "./languages";
+import { extractVariableColors } from "./variables";
+import { WorkspaceColorVariables } from "./workspace-variables";
 
 function clamp(value: number, minimum: number, maximum: number) {
   return Math.min(maximum, Math.max(minimum, value));
@@ -52,9 +54,29 @@ function createPresentations(
   return labels.map((label) => new vscode.ColorPresentation(label));
 }
 
-const colorProvider: vscode.DocumentColorProvider = {
-  provideDocumentColors(document) {
-    return extractCssColors(document.getText()).map((match) => {
+function createColorProvider(
+  workspace: WorkspaceColorVariables,
+): vscode.DocumentColorProvider {
+  return {
+  async provideDocumentColors(document, token) {
+    const source = document.getText();
+    const literals = extractCssColors(source);
+    const enabled = vscode.workspace
+      .getConfiguration("colorshower.variables", document.uri)
+      .get("enabled", true);
+    const variables = enabled
+      ? extractVariableColors(source, await workspace.index(document))
+      : [];
+    if (token.isCancellationRequested || source !== document.getText()) return [];
+    const matches = [
+      ...literals.filter(
+        (literal) => !variables.some(
+          (variable) => literal.start < variable.end && variable.start < literal.end,
+        ),
+      ),
+      ...variables,
+    ].sort((a, b) => a.start - b.start);
+    return matches.map((match) => {
       const range = new vscode.Range(
         document.positionAt(match.start),
         document.positionAt(match.end),
@@ -72,18 +94,22 @@ const colorProvider: vscode.DocumentColorProvider = {
   },
 
   provideColorPresentations(color, context) {
+    if (/\bvar\(/i.test(context.document.getText(context.range))) return [];
     return createPresentations(color, context);
   },
-};
+  };
+}
 
 /**
  * Activates the web extension and contributes native document color support.
  */
 export function activate(context: vscode.ExtensionContext) {
+  const workspace = new WorkspaceColorVariables();
   context.subscriptions.push(
+    workspace,
     vscode.languages.registerColorProvider(
       [...SUPPORTED_LANGUAGE_IDS],
-      colorProvider,
+      createColorProvider(workspace),
     ),
   );
 }
