@@ -58,45 +58,48 @@ function createColorProvider(
   workspace: WorkspaceColorVariables,
 ): vscode.DocumentColorProvider {
   return {
-  async provideDocumentColors(document, token) {
-    const source = document.getText();
-    const literals = extractCssColors(source);
-    const enabled = vscode.workspace
-      .getConfiguration("colorshower.variables", document.uri)
-      .get("enabled", true);
-    const variables = enabled
-      ? extractVariableColors(source, await workspace.index(document))
-      : [];
-    if (token.isCancellationRequested || source !== document.getText()) return [];
-    const matches = [
-      ...literals.filter(
-        (literal) => !variables.some(
-          (variable) => literal.start < variable.end && variable.start < literal.end,
+    async provideDocumentColors(document, token) {
+      const source = document.getText();
+      const literals = extractCssColors(source);
+      const enabled = vscode.workspace
+        .getConfiguration("colorshower.variables", document.uri)
+        .get("enabled", true);
+      const variables = enabled
+        ? extractVariableColors(source, await workspace.index(document))
+        : [];
+      if (token.isCancellationRequested || source !== document.getText())
+        return [];
+      const matches = [
+        ...literals.filter(
+          (literal) =>
+            !variables.some(
+              (variable) =>
+                literal.start < variable.end && variable.start < literal.end,
+            ),
         ),
-      ),
-      ...variables,
-    ].sort((a, b) => a.start - b.start);
-    return matches.map((match) => {
-      const range = new vscode.Range(
-        document.positionAt(match.start),
-        document.positionAt(match.end),
-      );
+        ...variables,
+      ].sort((a, b) => a.start - b.start);
+      return matches.map((match) => {
+        const range = new vscode.Range(
+          document.positionAt(match.start),
+          document.positionAt(match.end),
+        );
 
-      const color = new vscode.Color(
-        clamp(match.color.red / 255, 0, 1),
-        clamp(match.color.green / 255, 0, 1),
-        clamp(match.color.blue / 255, 0, 1),
-        clamp(match.color.alpha, 0, 1),
-      );
+        const color = new vscode.Color(
+          clamp(match.color.red / 255, 0, 1),
+          clamp(match.color.green / 255, 0, 1),
+          clamp(match.color.blue / 255, 0, 1),
+          clamp(match.color.alpha, 0, 1),
+        );
 
-      return new vscode.ColorInformation(range, color);
-    });
-  },
+        return new vscode.ColorInformation(range, color);
+      });
+    },
 
-  provideColorPresentations(color, context) {
-    if (/\bvar\(/i.test(context.document.getText(context.range))) return [];
-    return createPresentations(color, context);
-  },
+    provideColorPresentations(color, context) {
+      if (/\bvar\(/i.test(context.document.getText(context.range))) return [];
+      return createPresentations(color, context);
+    },
   };
 }
 

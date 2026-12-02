@@ -45,7 +45,8 @@ export class WorkspaceColorVariables implements vscode.Disposable {
           await Promise.all(
             files.slice(start, start + 16).map(async (uri) => {
               try {
-                if ((await vscode.workspace.fs.stat(uri)).size > maxFileBytes) return;
+                if ((await vscode.workspace.fs.stat(uri)).size > maxFileBytes)
+                  return;
                 const bytes = await vscode.workspace.fs.readFile(uri);
                 if (bytes.length <= maxFileBytes) {
                   sources.set(uri.toString(), new TextDecoder().decode(bytes));
@@ -69,7 +70,10 @@ export class WorkspaceColorVariables implements vscode.Disposable {
     await this.ready;
     const sources = new Map(this.sources);
     for (const open of vscode.workspace.textDocuments) {
-      if (stylesheet.test(open.uri.path) || /^(css|scss|less)$/.test(open.languageId)) {
+      if (
+        stylesheet.test(open.uri.path) ||
+        /^(css|scss|less)$/.test(open.languageId)
+      ) {
         const text = open.getText();
         if (text.length <= maxFileBytes) sources.set(open.uri.toString(), text);
         else sources.delete(open.uri.toString());
