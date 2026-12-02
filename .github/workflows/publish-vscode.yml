@@ -1,4 +1,4 @@
-name: Publish VS Code extension
+name: "Publish / VS Code"
 
 run-name: >-
   VSIX · ${{ inputs.package }} · ${{ inputs.registry }} · dry-run=${{ inputs.dry-run
@@ -7,13 +7,15 @@ run-name: >-
 on:
   workflow_dispatch:
     inputs:
+      show-input-summary:
+        description: Show workflow input parameters
+        type: boolean
+        default: true
       package:
-        description: Select a VS Code extension workspace
+        description: VS Code extension directory (one extension per run)
         required: true
-        type: choice
-        default: packages/colorshower
-        options:
-          - packages/colorshower
+        type: string
+        default: .
       registry:
         description: Extension registry
         type: choice
@@ -46,6 +48,7 @@ permissions: {}
 
 jobs:
   dispatch-input-summary:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.show-input-summary }}
     name: "job: Workflow parameters"
     permissions:
       contents: read
@@ -53,6 +56,7 @@ jobs:
     with:
       parameters-json: ${{ github.event_name == 'workflow_dispatch' &&
         toJSON(inputs) || '{}' }}
+      exclude-inputs: '["show-input-summary"]'
       heading: "vscode-publish · Run parameters"
 
   publish:
@@ -64,13 +68,14 @@ jobs:
       package-directory: ${{ inputs.package }}
       target-branch: ${{ github.ref_name }}
       install-command: npm ci --include=optional
-      check-command: npm run package --workspace @moyarich/colorshower
-      artifact-glob: packages/colorshower/artifacts/*.vsix
+      check-command: npm run build --if-present
+      artifact-glob: ""
       artifact-name: extension-vsix
       registry: ${{ inputs.registry }}
       registries-file: ${{ inputs.registries-file }}
       version: ${{ inputs.version }}
-      release-tag-prefix: ${{ format('{0}@', inputs.package) }}
+      release-tag-prefix: ${{ inputs.package == '.' && 'v' || format('{0}@',
+        inputs.package) }}
       release-tag: ${{ inputs.release-tag }}
       attach-release-asset: ${{ inputs.attach-release-asset }}
       dry-run: ${{ inputs.dry-run }}
