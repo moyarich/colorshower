@@ -8,10 +8,19 @@
     "vscode": "^1.74.0"
   },
   "browser": "./dist/extension.cjs",
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./dist/extension.cjs",
-  "categories": ["Other"],
-  "keywords": ["css", "color", "color-mix", "oklch"],
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "css",
+    "color",
+    "color-mix",
+    "oklch"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -28,7 +37,12 @@
       "supported": true
     }
   },
-  "files": ["dist/extension.cjs", "README.md", "CHANGELOG.md", "LICENSE"],
+  "files": [
+    "dist/extension.cjs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
   "contributes": {
     "configuration": {
       "title": "ColorShower",
@@ -55,13 +69,13 @@
         },
         "colorshower.variables.hover": {
           "type": "boolean",
-          "default": true,
-          "description": "Show custom property color details and candidate declarations."
+          "default": false,
+          "description": "Opt in to supplemental color-only hover details. Existing hover providers remain available."
         },
         "colorshower.variables.goToDefinition": {
           "type": "boolean",
-          "default": true,
-          "description": "Navigate to indexed custom property declarations."
+          "default": false,
+          "description": "Opt in to additional color variable definition locations. Other providers may return their own locations."
         }
       }
     }

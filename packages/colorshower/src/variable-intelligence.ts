@@ -8,7 +8,7 @@ function enabled(document: vscode.TextDocument, feature: string) {
     "colorshower.variables",
     document.uri,
   );
-  return config.get("enabled", true) && config.get(feature, true);
+  return config.get("enabled", true) && config.get(feature, feature === "autocomplete");
 }
 
 function referenceAt(document: vscode.TextDocument, position: vscode.Position) {
@@ -82,11 +82,11 @@ export function registerVariableIntelligence(
         if (token.isCancellationRequested) return;
         const candidates = index.get(name);
         if (!candidates?.length) return;
-        const content = new vscode.MarkdownString();
-        content.appendText(name);
         const parsed = resolveColorExpression(`var(${name})`, index);
-        if (parsed) content.appendCodeblock(colorText(parsed.color), "css");
-        else content.appendText("\n\nNo unambiguous color resolution.");
+        if (!parsed) return;
+        const content = new vscode.MarkdownString();
+        content.appendText("ColorShower: " + name);
+        content.appendCodeblock(colorText(parsed.color), "css");
         for (const candidate of candidates.slice(0, 20)) {
           content.appendCodeblock(`${name}: ${candidate.value};`, "css");
           content.appendText(vscode.Uri.parse(candidate.uri).path + "\n");
@@ -100,6 +100,7 @@ export function registerVariableIntelligence(
         const name = referenceAt(document, position);
         if (!name) return;
         const index = await workspace.index(document);
+        if (!resolveColorExpression(`var(${name})`, index)) return;
         const locations: vscode.Location[] = [];
         for (const candidate of index.get(name) ?? []) {
           if (token.isCancellationRequested) return;
@@ -122,7 +123,7 @@ export function registerVariableIntelligence(
             // The indexed document may have been removed.
           }
         }
-        return locations;
+        return locations.length ? locations : undefined;
       },
     }),
   ];

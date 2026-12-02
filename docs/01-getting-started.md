@@ -17,3 +17,16 @@ Hex, named colors, RGB, HSL, HWB, Lab/LCH, OKLab/OKLCH, `color()`, weighted and 
 ColorShower reads source code rather than a rendered page. It does not evaluate `var()`, `currentColor`, system colors or which `light-dark()` branch is active. Advanced colors are presented as sRGB and may be clipped.
 
 Try the [color examples](../examples/colors.css) in the playground.
+
+## Editor provider compatibility
+
+ColorShower leaves hover and go-to-definition to existing language services by default. Color-specific supplemental providers are optional:
+
+```json
+{
+  "colorshower.variables.hover": false,
+  "colorshower.variables.goToDefinition": false
+}
+```
+
+Enable either setting only when you want ColorShower to contribute additional results for unambiguously resolved color variables. VS Code can combine results from multiple providers; ColorShower does not replace or disable them. Native color swatches remain independent of these options.
