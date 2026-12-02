@@ -50,10 +50,12 @@ test("evaluates complete modern color functions", () => {
   assert.equal(match.color.red, 128);
 });
 
-
 test("ignores comments and quoted declarations", () => {
   const index = indexColorVariables([
-    { uri: "a.css", text: '/* --fake: red; */ :root { --real: blue; content: "--fake: red;"; }' },
+    {
+      uri: "a.css",
+      text: '/* --fake: red; */ :root { --real: blue; content: "--fake: red;"; }',
+    },
   ]);
   assert.equal(index.has("--fake"), false);
   assert.equal(resolveColorExpression("var(--real)", index).color.blue, 255);
