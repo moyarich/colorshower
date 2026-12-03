@@ -21,8 +21,25 @@ function loadProvider() {
   let provider;
   let registeredLanguages;
   let disposed = false;
+  const disposable = () => ({ dispose() {} });
   const vscode = {
+    workspace: {
+      createFileSystemWatcher: () => ({
+        ...disposable(),
+        onDidCreate: disposable,
+        onDidChange: disposable,
+        onDidDelete: disposable,
+      }),
+      onDidChangeWorkspaceFolders: disposable,
+      onDidChangeConfiguration: disposable,
+      getConfiguration: () => ({ get: (_key, fallback) => fallback }),
+      findFiles: async () => [],
+      textDocuments: [],
+    },
     languages: {
+      registerCompletionItemProvider: disposable,
+      registerHoverProvider: disposable,
+      registerDefinitionProvider: disposable,
       registerColorProvider(languages, contribution) {
         registeredLanguages = languages;
         provider = contribution;
@@ -73,6 +90,8 @@ function loadProvider() {
 }
 function documentFor(text) {
   return {
+    uri: { path: "/test.css", toString: () => "file:///test.css" },
+    languageId: "css",
     getText: (range) => (range ? text.slice(range.start, range.end) : text),
     positionAt: (offset) => offset,
   };
@@ -122,16 +141,19 @@ test("activation registers languages and a disposable provider", () => {
   ]) {
     assert.ok(loaded.registeredLanguages.includes(language));
   }
-  assert.equal(loaded.context.subscriptions.length, 1);
-  loaded.context.subscriptions[0].dispose();
+  assert.equal(loaded.context.subscriptions.length, 5);
+  for (const subscription of loaded.context.subscriptions)
+    subscription.dispose();
   assert.ok(loaded.isDisposed());
 });
 
-test("a nested mix has one complete editable range and native presentations", () => {
+test("a nested mix has one complete editable range and native presentations", async () => {
   const { provider } = loadProvider();
   const expression = "color-mix(in srgb, color-mix(in srgb, red, blue), white)";
   const document = documentFor(`a { color: ${expression}; }`);
-  const colors = provider.provideDocumentColors(document);
+  const colors = await provider.provideDocumentColors(document, {
+    isCancellationRequested: false,
+  });
   assert.equal(colors.length, 1);
   const { range, color } = colors[0];
   assert.equal(document.getText(range), expression);
@@ -150,7 +172,7 @@ test("a nested mix has one complete editable range and native presentations", ()
   assert.equal(replacement, "a { color: #c080c0; }");
 });
 
-test("unresolved and malformed expressions produce no misleading result", () => {
+test("unresolved and malformed expressions produce no misleading result", async () => {
   const { provider } = loadProvider();
   for (const expression of [
     "color-mix(in srgb, var(--brand), red)",
@@ -158,17 +180,23 @@ test("unresolved and malformed expressions produce no misleading result", () => 
     "color-mix(in srgb, red, blue",
   ]) {
     assert.equal(
-      provider.provideDocumentColors(documentFor(expression)).length,
+      (
+        await provider.provideDocumentColors(documentFor(expression), {
+          isCancellationRequested: false,
+        })
+      ).length,
       0,
     );
   }
 });
 
 for (const [name, scenario] of Object.entries(scenarios)) {
-  test(`demo ${name} exercises this extension's provider`, () => {
+  test(`demo ${name} exercises this extension's provider`, async () => {
     const { provider } = loadProvider();
     const document = documentFor(scenario.source);
-    const colors = provider.provideDocumentColors(document);
+    const colors = await provider.provideDocumentColors(document, {
+      isCancellationRequested: false,
+    });
     assert.ok(colors.length >= 3);
     for (const { range, color } of colors) {
       assert.ok(range.end > range.start);

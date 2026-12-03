@@ -35,7 +35,7 @@ on:
         default: all
         options:
           - all
-          - packages/example
+          - packages/colorshower
       version-mode:
         description: Version mode
         required: true
